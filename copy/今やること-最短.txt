@@ -1,0 +1,53 @@
+========================================
+今やること（最短で稼ぐ）
+========================================
+
+■ 1. Render で販売URLを作る（まだなら）
+
+1. https://render.com にログイン
+2. New + → Web Service
+3. Connect a repository で「自分のリポジトリ名」を選んで Connect
+4. Environment Variables で次を追加（.env からコピペ）：
+   STRIPE_SECRET_KEY
+   PRODUCT_PRICE_ID
+   DOWNLOAD_TOKEN_SECRET
+   PORT = 3000
+   PUBLIC_URL = （いったん空でOK）
+5. Create Web Service を押す
+6. 2〜3分待つ → 上に「https://〇〇.onrender.com」が出る → コピー
+7. 左の Environment → PUBLIC_URL にそのURLを貼って Save
+8. Manual Deploy → Deploy latest commit で再デプロイ
+
+→ この https://〇〇.onrender.com が「販売ページのURL」
+
+----------------------------------------
+
+■ 2. X のプロフィールにURLを入れる
+
+1. X で「プロフィールを編集」
+2. 自己紹介（プロフィール）に、copy/x-account-コピペ用.txt の「3. プロフィール」を貼る
+   ※ [販売URL] を、さっきの https://〇〇.onrender.com に置き換える
+3. ウェブサイト欄に https://〇〇.onrender.com を貼る
+4. 保存
+
+----------------------------------------
+
+■ 3. 固定ツイートを1本する
+
+1. copy/x-account-コピペ用.txt の「4. 固定ツイート」をコピー
+2. [販売URL] を https://〇〇.onrender.com に置き換える
+3. X で新規投稿に貼って投稿
+4. 投稿の ⋯ メニュー → 「ピン留めする」を押す
+
+----------------------------------------
+
+■ 4. もう1〜2本、普通の投稿をする（任意・早く見つけてもらう用）
+
+copy/sns-posts.txt の「投稿例1」か「投稿例2」をコピー
+→ [販売URL] を https://〇〇.onrender.com に置き換える
+→ X で投稿
+
+========================================
+ここまでやれば「販売開始」状態。
+誰かがURLを踏めば、あとは自動で決済〜DLまでいく。
+========================================

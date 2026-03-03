@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const dotenv = require('dotenv');
 const Stripe = require('stripe');
 const nodemailer = require('nodemailer');
+const { TwitterApi } = require('twitter-api-v2');
 
 // どこから起動してもプロジェクト直下の .env を読む
 const envPath = path.join(__dirname, '..', '.env');
@@ -25,6 +26,7 @@ const publicUrl = process.env.PUBLIC_URL || `http://localhost:${port}`;
 const productFilePath =
   process.env.PRODUCT_FILE_PATH || path.join(__dirname, '..', 'private', 'product.zip');
 const statsFilePath = path.join(__dirname, '..', 'private', 'sales-stats.json');
+const xPostsPath = path.join(__dirname, '..', 'data', 'x-daily-posts.json');
 
 app.use(cors());
 app.use(express.static(path.join(__dirname, '..', 'public')));
@@ -36,18 +38,66 @@ app.get('/api/health', (req, res) => {
 });
 
 // 設定チェック（フロント用・秘密は返さない）
+// Render 等では .env がなくても process.env で渡るので、Stripe が設定されていれば OK とする
 app.get('/api/check-config', (req, res) => {
   const priceId = trimEnv(process.env.PRODUCT_PRICE_ID);
+  const configured = !!(stripe && priceId && priceId.startsWith('price_'));
   res.json({
     stripeConfigured: !!stripe,
     priceConfigured: !!(priceId && priceId.startsWith('price_')),
-    envLoaded: !loaded.error,
+    envLoaded: !loaded.error || configured,
   });
 });
 
 app.get('/api/stats', (req, res) => {
   const stats = readStats();
   res.json(stats);
+});
+
+// X 自動投稿（cron で毎日叩く。X_CRON_SECRET が一致するときだけ実行）
+app.post('/api/post-today-to-x', async (req, res) => {
+  const cronSecret = trimEnv(process.env.X_CRON_SECRET);
+  const incomingSecret = req.headers['x-cron-secret'] || req.body?.secret || '';
+  if (cronSecret && incomingSecret !== cronSecret) {
+    return res.status(403).json({ error: 'Invalid secret' });
+  }
+
+  const appKey = trimEnv(process.env.X_API_KEY);
+  const appSecret = trimEnv(process.env.X_API_SECRET);
+  const accessToken = trimEnv(process.env.X_ACCESS_TOKEN);
+  const accessSecret = trimEnv(process.env.X_ACCESS_TOKEN_SECRET);
+
+  if (!appKey || !appSecret || !accessToken || !accessSecret) {
+    return res.status(503).json({ error: 'X API not configured. Set X_API_KEY, X_API_SECRET, X_ACCESS_TOKEN, X_ACCESS_TOKEN_SECRET in .env' });
+  }
+
+  let posts;
+  try {
+    const raw = fs.readFileSync(xPostsPath, 'utf8');
+    posts = JSON.parse(raw);
+  } catch (err) {
+    console.error('x-daily-posts.json read error:', err);
+    return res.status(500).json({ error: 'Failed to load posts' });
+  }
+
+  const dayOfMonth = new Date().getDate();
+  const index = Math.min(dayOfMonth - 1, posts.length - 1);
+  const text = posts[index] || posts[0];
+
+  try {
+    const client = new TwitterApi({
+      appKey,
+      appSecret,
+      accessToken,
+      accessSecret,
+    });
+    const result = await client.v2.tweet(text);
+    console.log('X post ok:', result.data?.id);
+    res.json({ ok: true, tweetId: result.data?.id, dayIndex: index });
+  } catch (err) {
+    console.error('X post error:', err);
+    res.status(500).json({ error: err.message || 'Failed to post to X' });
+  }
 });
 
 // Create a checkout session for the digital product

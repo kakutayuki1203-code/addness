@@ -132,19 +132,19 @@
           const res = await fetch('/api/check-config');
           const c = await res.json();
           if (!c.stripeConfigured) {
-            statusEl.textContent = 'Stripeが未設定です。アドネスフォルダの .env に STRIPE_SECRET_KEY を入れ、ターミナルで npm run dev を再起動してください。';
+            statusEl.textContent = 'Stripeが未設定です。サーバーの環境変数に STRIPE_SECRET_KEY を設定し、再起動してください。';
             statusEl.className = 'status error';
             buyButton.disabled = true;
             return;
           }
           if (!c.priceConfigured) {
-            statusEl.textContent = 'PRODUCT_PRICE_ID が未設定です。.env を確認してサーバーを再起動してください。';
+            statusEl.textContent = 'PRODUCT_PRICE_ID が未設定です。サーバーの環境変数を確認して再起動してください。';
             statusEl.className = 'status error';
             buyButton.disabled = true;
             return;
           }
           if (!c.envLoaded) {
-            statusEl.textContent = '.env が読めていません。アドネス フォルダに .env があるか確認してください。';
+            statusEl.textContent = 'サーバーの環境変数が読み込めていません。設定を確認して再起動してください。';
             statusEl.className = 'status error';
             buyButton.disabled = true;
             return;

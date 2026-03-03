@@ -23,16 +23,17 @@
 6. 次の **4つ** を、1行ずつ打って Enter する（コピペでOK）。
 
 ```
-cd "/Users/kakutayuuki/アドネス"
+cd "/path/to/このプロジェクトのフォルダ"
 git init
 git add .
 git commit -m "販売ページ"
 ```
+（`/path/to/このプロジェクトのフォルダ` を、このプロジェクトを置いたフォルダの実際のパスに書き換える）
 
 7. 次に、さっき GitHub でコピーした **3行** を、そのままターミナルに貼り付けて Enter する。  
    ※「あなたのユーザー名」と「リポジトリ名」は、さっき作ったリポジトリのURLに合わせて書き換える。
 
-ここまでで「アドネスの中身が GitHub に上がった」状態になる。
+ここまでで「このプロジェクトの中身が GitHub に上がった」状態になる。
 
 ---
 
@@ -42,7 +43,7 @@ git commit -m "販売ページ"
 2. **Get Started for Free** を押す。**GitHub でサインアップ** を選んで、GitHub とつなぐ。
 3. ログインしたら **Dashboard** が出る。**New +** を押して **Web Service** を選ぶ。
 4. **Connect a repository** のところで、さっき GitHub に上げた **リポジトリ名** を選んで **Connect**。
-5. 下にスクロールして、**Environment Variables** の **Add Environment Variable** を押す。次の **5つ** を、1つずつ「Key」と「Value」に入れて追加する。Value は、君の **アドネス** フォルダにある **.env** を開いて、同じ名前の行の「=の右側」をコピペする。
+5. 下にスクロールして、**Environment Variables** の **Add Environment Variable** を押す。次の **5つ** を、1つずつ「Key」と「Value」に入れて追加する。Value は、**このプロジェクトのフォルダ**にある **.env** を開いて、同じ名前の行の「=の右側」をコピペする。
 
    - Key: `STRIPE_SECRET_KEY`　Value: （.env の STRIPE_SECRET_KEY の右側）
    - Key: `PRODUCT_PRICE_ID`　Value: （.env の PRODUCT_PRICE_ID の右側）
@@ -71,7 +72,7 @@ git commit -m "販売ページ"
 
 | ステップ | やること |
 |----------|----------|
-| 1 | GitHub にリポジトリを作って、アドネスの中身を push する |
+| 1 | GitHub にリポジトリを作って、このプロジェクトの中身を push する |
 | 2 | Render で「Web Service」を作って、.env の内容を貼り、デプロイする。出たURLを PUBLIC_URL に入れて、もう一度デプロイ |
 | 3 | そのURLを人に教える |
 

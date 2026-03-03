@@ -1,0 +1,66 @@
+========================================
+Render「Configure」画面から、ここをやる
+========================================
+
+■ ステップ1：リポジトリを選ぶ
+
+1. 画面の「あなたのユーザー名 / リポジトリ名」の行をクリックする
+2. 「Connect」や「Select」のボタンが出たら、それを押す
+   （押すと次の設定画面に進む）
+
+----------------------------------------
+
+■ ステップ2：名前とコマンドを入れる
+
+次の画面で、こんな項目が出るので、こうする：
+
+・Name（サービス名）
+  → リポジトリ名のままでも、好きな名前に変えてもOK。
+
+・Build Command（ビルドコマンド）
+  → 空欄なら「npm install」と打つ
+
+・Start Command（起動コマンド）
+  → 「npm start」と打つ
+
+・Instance Type
+  → 「Free」のまま（無料）
+
+----------------------------------------
+
+■ ステップ3：環境変数を5つ追加する
+
+「Environment Variables」のところで「Add Environment Variable」を押す。
+次の5つを、1つずつ追加する。
+
+（Key と Value の「Value」には、このプロジェクトの .env を開いて、同じ名前の行の「=の右側」をコピペする）
+
+1. Key: STRIPE_SECRET_KEY    Value: （.env の STRIPE_SECRET_KEY の右側）
+2. Key: PRODUCT_PRICE_ID     Value: （.env の PRODUCT_PRICE_ID の右側）
+3. Key: DOWNLOAD_TOKEN_SECRET  Value: （.env の DOWNLOAD_TOKEN_SECRET の右側）
+4. Key: PORT                 Value: 3000
+5. Key: PUBLIC_URL           Value: （いったん空のまま。あとで入れる）
+
+----------------------------------------
+
+■ ステップ4：デプロイを開始する
+
+1. 一番下の「Create Web Service」の緑ボタンを押す
+2. 2〜3分待つ（ログが流れる）
+3. 上の方に「Your service is live at https://〇〇〇.onrender.com」と出る
+4. その URL をコピーする
+
+----------------------------------------
+
+■ ステップ5：PUBLIC_URL を入れて、もう一度デプロイ
+
+1. 左のメニューで「Environment」をクリック
+2. PUBLIC_URL の「Value」に、さっきコピーした https://〇〇〇.onrender.com を貼る
+3. 「Save Changes」を押す
+4. 上の「Manual Deploy」→「Deploy latest commit」を押す
+5. もう一度2分ほど待つ
+
+→ これで販売URLの完成。
+  この https://〇〇〇.onrender.com を X のプロフと固定ツイートに貼る。
+
+========================================
