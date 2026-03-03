@@ -1,0 +1,7 @@
+Put your product zip file here, e.g. `product.zip`.
+
+By default, the server will look for:
+  /Users/kakutayuuki/アドネス/private/product.zip
+
+Or set PRODUCT_FILE_PATH in .env to point to the file.
+

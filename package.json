@@ -1,0 +1,26 @@
+{
+  "name": "auto-digital-product-system",
+  "version": "1.0.0",
+  "description": "Semi-automatic system to sell a digital product with Stripe Checkout and email delivery.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "add-price": "node scripts/add-one-time-price.js",
+    "verify": "node scripts/verify.js",
+    "stop": "lsof -ti:3000 | xargs kill -9 2>/dev/null || true"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "nodemailer": "^8.0.1",
+    "stripe": "^16.0.0",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.0"
+  }
+}
