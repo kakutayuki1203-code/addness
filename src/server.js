@@ -22,7 +22,20 @@ function trimEnv(val) {
 const stripeSecretKey = trimEnv(process.env.STRIPE_SECRET_KEY);
 const stripe = stripeSecretKey && stripeSecretKey.startsWith('sk_') ? new Stripe(stripeSecretKey) : null;
 
-const publicUrl = process.env.PUBLIC_URL || `http://localhost:${port}`;
+function getPublicBaseUrl(req) {
+  const envUrl = trimEnv(process.env.PUBLIC_URL);
+  if (envUrl) return envUrl.replace(/\/+$/, '');
+
+  const protoRaw = String(req.headers['x-forwarded-proto'] || req.protocol || 'http');
+  const proto = protoRaw.split(',')[0].trim();
+
+  const hostRaw = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+  const host = hostRaw.split(',')[0].trim();
+
+  if (host) return `${proto}://${host}`;
+  return `http://localhost:${port}`;
+}
+
 const productFilePath =
   process.env.PRODUCT_FILE_PATH || path.join(__dirname, '..', 'private', 'product.zip');
 const statsFilePath = path.join(__dirname, '..', 'private', 'sales-stats.json');
@@ -107,6 +120,7 @@ app.post('/api/checkout-session', async (req, res) => {
       return res.status(500).json({ error: 'Stripe is not configured on server.' });
     }
 
+    const publicUrl = getPublicBaseUrl(req);
     const priceId = trimEnv(process.env.PRODUCT_PRICE_ID);
     if (!priceId || !priceId.startsWith('price_')) {
       return res.status(500).json({ error: 'PRODUCT_PRICE_ID is not set or invalid in .env' });
@@ -142,6 +156,7 @@ app.post('/api/send-download', async (req, res) => {
       return res.status(500).json({ error: 'Stripe is not configured on server.' });
     }
 
+    const publicUrl = getPublicBaseUrl(req);
     const sessionId = String(req.body.sessionId || '');
     if (!sessionId) {
       return res.status(400).json({ error: 'Missing sessionId' });
@@ -163,7 +178,7 @@ app.post('/api/send-download', async (req, res) => {
     });
 
     recordSale(session.id, session);
-    const sent = await sendDownloadEmail(email, token);
+    const sent = await sendDownloadEmail(email, token, publicUrl);
     const downloadUrl = `${publicUrl}/download?t=${encodeURIComponent(token)}`;
     res.json({ ok: true, downloadUrl: sent ? undefined : downloadUrl });
   } catch (err) {
@@ -295,9 +310,9 @@ function recordSale(eventId, session) {
   }
 }
 
-async function sendDownloadEmail(toEmail, token) {
+async function sendDownloadEmail(toEmail, token, publicUrl) {
   const host = process.env.SMTP_HOST;
-  const port = Number(process.env.SMTP_PORT || 587);
+  const smtpPort = Number(process.env.SMTP_PORT || 587);
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
   const from = process.env.FROM_EMAIL || user;
@@ -309,15 +324,20 @@ async function sendDownloadEmail(toEmail, token) {
 
   const transporter = nodemailer.createTransport({
     host,
-    port,
-    secure: port === 465,
+    port: smtpPort,
+    secure: smtpPort === 465,
     auth: {
       user,
       pass,
     },
   });
 
-  const downloadUrl = `${publicUrl}/download?t=${encodeURIComponent(token)}`;
+  const baseUrl =
+    typeof publicUrl === 'string' && publicUrl.trim()
+      ? publicUrl.replace(/\/+$/, '')
+      : trimEnv(process.env.PUBLIC_URL) || `http://localhost:${port}`;
+
+  const downloadUrl = `${baseUrl}/download?t=${encodeURIComponent(token)}`;
 
   await transporter.sendMail({
     from,

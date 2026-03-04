@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: adonesu-sales
+    name: digital-sales
     env: node
     buildCommand: npm install
     startCommand: npm start

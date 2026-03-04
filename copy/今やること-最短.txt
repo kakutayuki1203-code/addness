@@ -19,6 +19,7 @@
 8. Manual Deploy → Deploy latest commit で再デプロイ
 
 → この https://〇〇.onrender.com が「販売ページのURL」
+※ `onrender.com` のURL（サブドメイン）は後から変えられない。URLから特定の文字を消したいなら、別名で Web Service を作り直すか独自ドメインを使う。
 
 ----------------------------------------
 

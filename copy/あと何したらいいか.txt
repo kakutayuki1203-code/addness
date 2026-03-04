@@ -4,6 +4,38 @@
 ※ すでに GitHub・Render・X アカウントがある前提。上から順にやればOK。
 
 ----------------------------------------
+■ 0. URL / プロジェクト名から「addness」を消す（やりたいなら最優先）
+----------------------------------------
+
+結論：Render の `onrender.com` のURL（サブドメイン）は **後から変更できない**。
+だから「addness をURLから消す」には次のどっちか。
+
+【A】新しい Render サービスを作り直す（無料・最短）
+1. Render → Dashboard → New + → Web Service
+2. いま使ってる GitHub リポジトリを Connect
+3. Name（サービス名）に、出したいURL名を入れる（例：`marunage-kit`）
+   → URLが `https://marunage-kit.onrender.com` みたいになる
+4. Environment Variables は今のサービスと同じ内容を全部入れる（コピペ）
+5. Create Web Service → デプロイ完了を待つ
+6. 新しいサービスの Environment で `PUBLIC_URL` を新しいURLにして Save
+7. Manual Deploy → Deploy latest commit
+8. 新しいURLで「今すぐ購入する」→ Stripe 決済画面に進むか確認
+9. X のプロフィール・固定ツイートの販売URLを、新しいURLに差し替える
+10. 動作OKなら、古い `addness` のサービスは削除してOK（不安なら残してもOK）
+
+【B】独自ドメインを使う（見た目いちばん良い）
+1. ドメインを買う（例：`marunage-lab.com`）
+2. Render のサービス → Settings / Custom Domains でドメイン追加
+3. 表示されたDNS設定（CNAME / Aレコード）を、ドメイン側に入れる
+4. `PUBLIC_URL` を独自ドメイン（https://〜）に変えて Save → 再デプロイ
+
+GitHub の「プロジェクト名（リポジトリ名）」も変えたい場合
+1. GitHub → 対象リポジトリ → Settings → General
+2. Repository name を変更（例：`marunage-kit`）
+3. ローカルで次を実行（URLを新しい名前にする）：
+   git remote set-url origin https://github.com/<あなたのユーザー名>/<新しいリポジトリ名>.git
+
+----------------------------------------
 ■ 1. いまの修正を本番に反映する
 ----------------------------------------
 
